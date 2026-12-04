@@ -505,7 +505,32 @@ export function extractWellRows(
     };
   });
 
-  return { rows, detectedRole, detectedAuthority, detectedBetreiberkennzahl, detectedUserName };
+  return {
+    rows: sortWellRows(rows),
+    detectedRole,
+    detectedAuthority,
+    detectedBetreiberkennzahl,
+    detectedUserName,
+  };
+}
+
+/**
+ * Sort well rows in natural sequential order by name (then ID as tie-breaker).
+ */
+export function sortWellRows(rows: WellRow[]): WellRow[] {
+  return [...rows].sort((a, b) => {
+    const nameCmp = (a.name || '').trim().localeCompare((b.name || '').trim(), 'de-DE', {
+      numeric: true,
+      sensitivity: 'base',
+    });
+    if (nameCmp !== 0) {
+      return nameCmp;
+    }
+    return (a.id || '').trim().localeCompare((b.id || '').trim(), 'de-DE', {
+      numeric: true,
+      sensitivity: 'base',
+    });
+  });
 }
 
 /**
@@ -561,8 +586,15 @@ export function groupWellsByOperator(rows: WellRow[], excludedOperators?: string
     }
   }
 
-  // Sort groups alphabetically by operator name
-  return Array.from(groupsMap.values()).sort((a, b) => a.operatorName.localeCompare(b.operatorName, 'de-DE'));
+  // Sort wells inside each group sequentially and sort groups alphabetically by operator name
+  return Array.from(groupsMap.values())
+    .map((group) => ({
+      ...group,
+      wells: sortWellRows(group.wells),
+    }))
+    .sort((a, b) =>
+      a.operatorName.localeCompare(b.operatorName, 'de-DE', { numeric: true, sensitivity: 'base' })
+    );
 }
 
 /**

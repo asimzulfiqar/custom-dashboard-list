@@ -4,7 +4,7 @@ import { css } from '@emotion/css';
 import { GrafanaTheme2 } from '@grafana/data';
 import { useStyles2, Icon } from '@grafana/ui';
 import { CustomDashboardListOptions } from '../types';
-import { extractWellRows, groupWellsByOperator, SAMPLE_WELL_ROWS } from '../utils';
+import { extractWellRows, groupWellsByOperator, sortWellRows, SAMPLE_WELL_ROWS } from '../utils';
 import { HeaderSection } from './HeaderSection';
 import { WellTable } from './WellTable';
 import { BetreiberAccordion } from './BetreiberAccordion';
@@ -80,7 +80,9 @@ export const CustomDashboardListPanel: React.FC<Props> = ({
 
   const showSample = interpolatedOptions.showSampleDataOnEmpty ?? true;
   const isUsingSampleData = extractedRows.length === 0 && showSample;
-  const rows = isUsingSampleData ? SAMPLE_WELL_ROWS : extractedRows;
+  const rows = useMemo(() => {
+    return sortWellRows(isUsingSampleData ? SAMPLE_WELL_ROWS : extractedRows);
+  }, [isUsingSampleData, extractedRows]);
 
   // Group devices by operator
   const groups = useMemo(() => {

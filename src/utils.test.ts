@@ -2,6 +2,7 @@ import {
   formatMetricValue,
   evaluateFreshness,
   groupWellsByOperator,
+  sortWellRows,
   shouldShowDemoDashboard,
   resolveDemoDashboardUrl,
 } from './utils';
@@ -92,6 +93,94 @@ describe('groupWellsByOperator', () => {
     expect(industriepark.wells.length).toBe(1);
     expect(industriepark.totalConsumption12h).toBe(20);
     expect(industriepark.onlineCount).toBe(1);
+  });
+
+  it('sorts wells inside each operator group in sequential natural order', () => {
+    const makeRow = (id: string, name: string): WellRow => ({
+      id,
+      name,
+      operator: 'Strauß GbR',
+      isOnline: true,
+      targetUrl: `/d/${id}`,
+    });
+
+    const groups = groupWellsByOperator([
+      makeRow('4', 'LB16'),
+      makeRow('2', 'LB02'),
+      makeRow('1', 'LB01'),
+      makeRow('3', 'LB10'),
+    ]);
+
+    expect(groups.length).toBe(1);
+    expect(groups[0].wells.map((w) => w.name)).toEqual(['LB01', 'LB02', 'LB10', 'LB16']);
+  });
+});
+
+describe('sortWellRows', () => {
+  const makeWell = (id: string, name: string): WellRow => ({
+    id,
+    name,
+    operator: 'Strauß GbR',
+    isOnline: true,
+    targetUrl: `/d/${id}`,
+  });
+
+  it('sorts zero-padded well names sequentially (LB01 .. LB16)', () => {
+    const input = [
+      makeWell('6', 'LB16'),
+      makeWell('2', 'LB02'),
+      makeWell('5', 'LB10'),
+      makeWell('1', 'LB01'),
+      makeWell('4', 'LB09'),
+      makeWell('3', 'LB03'),
+    ];
+
+    const sorted = sortWellRows(input);
+    expect(sorted.map((w) => w.name)).toEqual(['LB01', 'LB02', 'LB03', 'LB09', 'LB10', 'LB16']);
+  });
+
+  it('sorts unpadded well names naturally (LB1, LB2, LB3, LB10, LB16)', () => {
+    const input = [
+      makeWell('4', 'LB10'),
+      makeWell('2', 'LB2'),
+      makeWell('1', 'LB1'),
+      makeWell('5', 'LB16'),
+      makeWell('3', 'LB3'),
+    ];
+
+    const sorted = sortWellRows(input);
+    expect(sorted.map((w) => w.name)).toEqual(['LB1', 'LB2', 'LB3', 'LB10', 'LB16']);
+  });
+
+  it('handles prefixed names with leading/trailing whitespace', () => {
+    const input = [
+      makeWell('3', ' Brunnen LB10'),
+      makeWell('2', 'Brunnen LB2 '),
+      makeWell('1', 'Brunnen LB1'),
+    ];
+
+    const sorted = sortWellRows(input);
+    expect(sorted.map((w) => w.name)).toEqual(['Brunnen LB1', 'Brunnen LB2 ', ' Brunnen LB10']);
+  });
+
+  it('tie-breaks identical names naturally by id', () => {
+    const input = [
+      makeWell('ID-10', 'Messstelle'),
+      makeWell('ID-2', 'Messstelle'),
+      makeWell('ID-1', 'Messstelle'),
+    ];
+
+    const sorted = sortWellRows(input);
+    expect(sorted.map((w) => w.id)).toEqual(['ID-1', 'ID-2', 'ID-10']);
+  });
+
+  it('does not mutate the original input array', () => {
+    const input = [makeWell('2', 'LB02'), makeWell('1', 'LB01')];
+    const snapshot = [...input];
+
+    const sorted = sortWellRows(input);
+    expect(input).toEqual(snapshot);
+    expect(sorted.map((w) => w.name)).toEqual(['LB01', 'LB02']);
   });
 });
 
