@@ -1,6 +1,6 @@
 {
   "name": "custom-dashboard-list",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Dynamic landing page and dashboard list portal for well operators and authorities with grouped status, German number formatting, freshness indicators, and customizable query mappings.",
   "scripts": {
     "build": "webpack -c ./.config/webpack/webpack.config.ts --env production",

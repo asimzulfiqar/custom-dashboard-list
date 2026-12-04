@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { css } from '@emotion/css';
 import { GrafanaTheme2 } from '@grafana/data';
 import { useStyles2, Icon, Tooltip } from '@grafana/ui';
 import { CustomDashboardListOptions, WellRow } from '../types';
-import { formatMetricValue } from '../utils';
+import { formatMetricValue, sortWellRows } from '../utils';
 
 interface WellTableProps {
   wells: WellRow[];
@@ -19,8 +19,9 @@ export const WellTable: React.FC<WellTableProps> = ({
   isNarrow = false,
 }) => {
   const styles = useStyles2(getStyles);
+  const sortedWells = useMemo(() => sortWellRows(wells), [wells]);
 
-  if (wells.length === 0) {
+  if (sortedWells.length === 0) {
     return (
       <div className={styles.emptyState}>
         Keine Messstellen oder Anlagen für diesen Betreiber gefunden.
@@ -39,7 +40,7 @@ export const WellTable: React.FC<WellTableProps> = ({
   if (isNarrow) {
     return (
       <div className={styles.cardList}>
-        {wells.map((well) => {
+        {sortedWells.map((well) => {
           const statusTooltip = well.isOnline
             ? `Online: Letzte Datenübertragung am ${well.lastSeenFormatted || 'vor kurzem'}`
             : `Offline: Keine Datenübertragung seit mehr als ${options.freshnessHoursThreshold || 24} Stunden! (${well.lastSeenFormatted || 'unbekannt'})`;
@@ -123,7 +124,7 @@ export const WellTable: React.FC<WellTableProps> = ({
           </tr>
         </thead>
         <tbody>
-          {wells.map((well) => {
+          {sortedWells.map((well) => {
             const statusTooltip = well.isOnline
               ? `Online: Letzte Datenübertragung am ${well.lastSeenFormatted || 'vor kurzem'}`
               : `Offline: Keine Datenübertragung seit mehr als ${options.freshnessHoursThreshold || 24} Stunden! (Letzter Stand: ${well.lastSeenFormatted || 'unbekannt'})`;

@@ -514,19 +514,22 @@ export function extractWellRows(
   };
 }
 
+const normalizeSortKey = (val?: string): string =>
+  (val || '').replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
+
 /**
  * Sort well rows in natural sequential order by name (then ID as tie-breaker).
  */
 export function sortWellRows(rows: WellRow[]): WellRow[] {
   return [...rows].sort((a, b) => {
-    const nameCmp = (a.name || '').trim().localeCompare((b.name || '').trim(), 'de-DE', {
+    const nameCmp = normalizeSortKey(a.name).localeCompare(normalizeSortKey(b.name), 'de-DE', {
       numeric: true,
       sensitivity: 'base',
     });
     if (nameCmp !== 0) {
       return nameCmp;
     }
-    return (a.id || '').trim().localeCompare((b.id || '').trim(), 'de-DE', {
+    return normalizeSortKey(a.id).localeCompare(normalizeSortKey(b.id), 'de-DE', {
       numeric: true,
       sensitivity: 'base',
     });
