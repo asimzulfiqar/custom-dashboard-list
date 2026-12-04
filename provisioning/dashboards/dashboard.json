@@ -57,6 +57,14 @@
           "weatherInternalUrl": "/d/weather-telemetry",
           "weatherExternalLinkLabel": "Nationaler Wetterdienst (DWD)",
           "weatherExternalUrl": "https://www.dwd.de"
+        },
+        "demoDashboard": {
+          "showDemoDashboard": true,
+          "visibility": "authority",
+          "title": "Demo-Dashboard",
+          "linkLabel": "Zum Demo-Dashboard",
+          "url": "/d/demo-dashboard",
+          "openInNewTab": false
         }
       },
       "targets": [
@@ -119,6 +127,14 @@
           "weatherInternalUrl": "/d/weather-telemetry",
           "weatherExternalLinkLabel": "Nationaler Wetterdienst (DWD)",
           "weatherExternalUrl": "https://www.dwd.de"
+        },
+        "demoDashboard": {
+          "showDemoDashboard": true,
+          "visibility": "authority",
+          "title": "Demo-Dashboard",
+          "linkLabel": "Zum Demo-Dashboard",
+          "url": "/d/demo-dashboard",
+          "openInNewTab": false
         }
       },
       "targets": [

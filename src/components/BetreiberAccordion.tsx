@@ -239,7 +239,6 @@ const getStyles = (theme: GrafanaTheme2) => ({
     display: flex;
     flex-direction: column;
     gap: ${theme.spacing(1.5)};
-    margin-bottom: ${theme.spacing(2)};
   `,
   actionBar: css`
     display: flex;

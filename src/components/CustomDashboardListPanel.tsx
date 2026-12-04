@@ -9,6 +9,7 @@ import { HeaderSection } from './HeaderSection';
 import { WellTable } from './WellTable';
 import { BetreiberAccordion } from './BetreiberAccordion';
 import { QuickLinksSection } from './QuickLinksSection';
+import { DemoDashboardItem } from './DemoDashboardItem';
 
 interface Props extends PanelProps<CustomDashboardListOptions> {}
 
@@ -54,6 +55,14 @@ export const CustomDashboardListPanel: React.FC<Props> = ({
         wellUrlPattern: replaceVariables(options.wellLinks.wellUrlPattern || ''),
         targetDashboardUid: replaceVariables(options.wellLinks.targetDashboardUid || ''),
       },
+      demoDashboard: options.demoDashboard
+        ? {
+            ...options.demoDashboard,
+            title: replaceVariables(options.demoDashboard.title || ''),
+            linkLabel: replaceVariables(options.demoDashboard.linkLabel || ''),
+            url: replaceVariables(options.demoDashboard.url || ''),
+          }
+        : undefined,
     };
   }, [options, replaceVariables]);
 
@@ -157,6 +166,9 @@ export const CustomDashboardListPanel: React.FC<Props> = ({
           <WellTable wells={rows} options={interpolatedOptions} showOperatorColumn={false} isNarrow={isNarrow} />
         </div>
       )}
+
+      {/* Demo Dashboard (end of well/operator list, above Quick Links) */}
+      <DemoDashboardItem options={interpolatedOptions} isAuthority={isAuthority} isNarrow={isNarrow} />
 
       {/* Quick Links & Weather */}
       <QuickLinksSection options={interpolatedOptions} isAuthority={isAuthority} isNarrow={isNarrow} />

@@ -351,5 +351,63 @@ export const plugin = new PanelPlugin<CustomDashboardListOptions>(CustomDashboar
       name: 'External Weather Service URL',
       category: ['Additional Stations & Weather'],
       defaultValue: 'https://www.dwd.de',
+    })
+
+    // -------------------------------------------------------------
+    // Category: Demo Dashboard
+    // -------------------------------------------------------------
+    .addBooleanSwitch({
+      path: 'demoDashboard.showDemoDashboard',
+      name: 'Show Demo Dashboard',
+      category: ['Demo Dashboard'],
+      description: 'Display a link to the demo dashboard at the end of the well list.',
+      defaultValue: true,
+    })
+    .addRadio({
+      path: 'demoDashboard.visibility',
+      name: 'Visible For',
+      category: ['Demo Dashboard'],
+      description: 'Choose which user views display the demo dashboard.',
+      defaultValue: 'authority',
+      showIf: (c) => Boolean(c.demoDashboard?.showDemoDashboard),
+      settings: {
+        options: [
+          { label: 'Authority Only', value: 'authority' },
+          { label: 'Operator Only', value: 'operator' },
+          { label: 'All Views', value: 'all' },
+        ],
+      },
+    })
+    .addTextInput({
+      path: 'demoDashboard.title',
+      name: 'Demo Dashboard Title',
+      category: ['Demo Dashboard'],
+      description: 'Heading shown on the demo dashboard row.',
+      defaultValue: 'Demo-Dashboard',
+      showIf: (c) => Boolean(c.demoDashboard?.showDemoDashboard),
+    })
+    .addTextInput({
+      path: 'demoDashboard.linkLabel',
+      name: 'Action Link Text',
+      category: ['Demo Dashboard'],
+      description: 'Clickable link text shown on the right (optional).',
+      defaultValue: 'Zum Demo-Dashboard',
+      showIf: (c) => Boolean(c.demoDashboard?.showDemoDashboard),
+    })
+    .addTextInput({
+      path: 'demoDashboard.url',
+      name: 'Demo Dashboard URL or UID',
+      category: ['Demo Dashboard'],
+      description:
+        'Grafana dashboard UID (e.g. "demo-dashboard"), relative path (e.g. "/d/demo-dashboard"), or full URL. Sub-URLs like /grafana are prepended automatically.',
+      defaultValue: '/d/demo-dashboard',
+      showIf: (c) => Boolean(c.demoDashboard?.showDemoDashboard),
+    })
+    .addBooleanSwitch({
+      path: 'demoDashboard.openInNewTab',
+      name: 'Open in New Tab',
+      category: ['Demo Dashboard'],
+      defaultValue: false,
+      showIf: (c) => Boolean(c.demoDashboard?.showDemoDashboard),
     });
 });

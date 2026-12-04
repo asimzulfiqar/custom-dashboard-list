@@ -2,6 +2,7 @@ import { DataFrame, Field } from '@grafana/data';
 import {
   BetreiberGroup,
   CustomDashboardListOptions,
+  DemoDashboardOptions,
   FieldMappings,
   NumberFormat,
   WellRow,
@@ -183,6 +184,76 @@ export function buildWellUrl(
     .replace(/\${dashboardUid}/g, encodeURIComponent(targetUid))
     .replace(/\${from}/g, from)
     .replace(/\${to}/g, to);
+
+  const subUrl = getAppSubUrl();
+  if (subUrl && resolved.startsWith('/') && !resolved.startsWith(subUrl)) {
+    resolved = `${subUrl}${resolved}`;
+  }
+
+  return resolved;
+}
+
+/**
+ * Determine whether the Demo Dashboard row should be displayed for the active view.
+ */
+export function shouldShowDemoDashboard(
+  demo: DemoDashboardOptions | undefined,
+  isAuthority: boolean
+): boolean {
+  if (!demo || !demo.showDemoDashboard) {
+    return false;
+  }
+
+  const visibility = demo.visibility || 'authority';
+  if (visibility === 'all') {
+    return true;
+  }
+  if (visibility === 'authority') {
+    return isAuthority;
+  }
+  if (visibility === 'operator') {
+    return !isAuthority;
+  }
+
+  return false;
+}
+
+/**
+ * Resolve a Demo Dashboard URL, path, or bare Grafana UID (with optional subUrl prefixing).
+ */
+export function resolveDemoDashboardUrl(
+  rawUrlOrUid: string,
+  options: CustomDashboardListOptions,
+  replaceVariables?: (str: string) => string
+): string {
+  const interpolated = replaceVariables ? replaceVariables(rawUrlOrUid || '') : rawUrlOrUid || '';
+  const trimmed = interpolated.trim();
+
+  if (!trimmed) {
+    return '';
+  }
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+
+  let resolved: string;
+  if (trimmed.startsWith('/')) {
+    resolved = trimmed;
+  } else if (trimmed.startsWith('d/')) {
+    resolved = `/${trimmed}`;
+  } else {
+    const queryIdx = trimmed.indexOf('?');
+    if (queryIdx !== -1) {
+      const uidPart = trimmed.slice(0, queryIdx);
+      const queryPart = trimmed.slice(queryIdx + 1);
+      resolved = `/d/${encodeURIComponent(uidPart)}?${queryPart}`;
+    } else {
+      const from = encodeURIComponent(options.wellLinks?.defaultTimeFrom || 'now-5d');
+      const to = encodeURIComponent(options.wellLinks?.defaultTimeTo || 'now');
+      resolved = `/d/${encodeURIComponent(trimmed)}?from=${from}&to=${to}`;
+    }
+  }
 
   const subUrl = getAppSubUrl();
   if (subUrl && resolved.startsWith('/') && !resolved.startsWith(subUrl)) {

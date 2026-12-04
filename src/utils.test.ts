@@ -1,5 +1,11 @@
-import { formatMetricValue, evaluateFreshness, groupWellsByOperator } from './utils';
-import { WellRow } from './types';
+import {
+  formatMetricValue,
+  evaluateFreshness,
+  groupWellsByOperator,
+  shouldShowDemoDashboard,
+  resolveDemoDashboardUrl,
+} from './utils';
+import { CustomDashboardListOptions, DemoDashboardOptions, WellRow } from './types';
 
 describe('formatMetricValue', () => {
   it('formats German grouped numbers properly', () => {
@@ -86,5 +92,105 @@ describe('groupWellsByOperator', () => {
     expect(industriepark.wells.length).toBe(1);
     expect(industriepark.totalConsumption12h).toBe(20);
     expect(industriepark.onlineCount).toBe(1);
+  });
+});
+
+describe('shouldShowDemoDashboard', () => {
+  const baseDemo: DemoDashboardOptions = {
+    showDemoDashboard: true,
+    visibility: 'authority',
+    title: 'Demo-Dashboard',
+    linkLabel: 'Zum Demo-Dashboard',
+    url: '/d/demo-dashboard',
+    openInNewTab: false,
+  };
+
+  it('returns false when options are undefined or showDemoDashboard is false', () => {
+    expect(shouldShowDemoDashboard(undefined, true)).toBe(false);
+    expect(shouldShowDemoDashboard(undefined, false)).toBe(false);
+    expect(shouldShowDemoDashboard({ ...baseDemo, showDemoDashboard: false }, true)).toBe(false);
+    expect(shouldShowDemoDashboard({ ...baseDemo, showDemoDashboard: false }, false)).toBe(false);
+  });
+
+  it('respects authority-only visibility', () => {
+    expect(shouldShowDemoDashboard({ ...baseDemo, visibility: 'authority' }, true)).toBe(true);
+    expect(shouldShowDemoDashboard({ ...baseDemo, visibility: 'authority' }, false)).toBe(false);
+  });
+
+  it('respects operator-only visibility', () => {
+    expect(shouldShowDemoDashboard({ ...baseDemo, visibility: 'operator' }, true)).toBe(false);
+    expect(shouldShowDemoDashboard({ ...baseDemo, visibility: 'operator' }, false)).toBe(true);
+  });
+
+  it('shows for all views when visibility is all', () => {
+    expect(shouldShowDemoDashboard({ ...baseDemo, visibility: 'all' }, true)).toBe(true);
+    expect(shouldShowDemoDashboard({ ...baseDemo, visibility: 'all' }, false)).toBe(true);
+  });
+});
+
+describe('resolveDemoDashboardUrl', () => {
+  const baseOptions = {
+    wellLinks: {
+      wellUrlPattern: '/d/${dashboardUid}',
+      targetDashboardUid: '',
+      defaultTimeFrom: 'now-5d',
+      defaultTimeTo: 'now',
+      openInNewTab: false,
+    },
+  } as CustomDashboardListOptions;
+
+  const originalBootData = (window as any).grafanaBootData;
+
+  afterEach(() => {
+    (window as any).grafanaBootData = originalBootData;
+  });
+
+  it('returns empty string for empty or whitespace input', () => {
+    expect(resolveDemoDashboardUrl('', baseOptions)).toBe('');
+    expect(resolveDemoDashboardUrl('   ', baseOptions)).toBe('');
+  });
+
+  it('returns external http/https URLs unchanged', () => {
+    expect(resolveDemoDashboardUrl('https://example.com/demo', baseOptions)).toBe('https://example.com/demo');
+    expect(resolveDemoDashboardUrl('http://localhost:3000/d/demo', baseOptions)).toBe('http://localhost:3000/d/demo');
+  });
+
+  it('preserves relative paths and prepends subUrl without double-prefixing', () => {
+    expect(resolveDemoDashboardUrl('/d/demo-dashboard', baseOptions)).toBe('/d/demo-dashboard');
+
+    (window as any).grafanaBootData = { settings: { appSubUrl: '/grafana' } };
+    expect(resolveDemoDashboardUrl('/d/demo-dashboard', baseOptions)).toBe('/grafana/d/demo-dashboard');
+    expect(resolveDemoDashboardUrl('/grafana/d/demo-dashboard', baseOptions)).toBe('/grafana/d/demo-dashboard');
+  });
+
+  it('normalizes d/ paths missing a leading slash', () => {
+    expect(resolveDemoDashboardUrl('d/demo-dashboard', baseOptions)).toBe('/d/demo-dashboard');
+  });
+
+  it('resolves bare dashboard UIDs with default time range or query params', () => {
+    expect(resolveDemoDashboardUrl('demo-dashboard', baseOptions)).toBe(
+      '/d/demo-dashboard?from=now-5d&to=now'
+    );
+
+    const customTimeOptions = {
+      ...baseOptions,
+      wellLinks: {
+        ...baseOptions.wellLinks,
+        defaultTimeFrom: 'now-7d',
+        defaultTimeTo: 'now',
+      },
+    } as CustomDashboardListOptions;
+    expect(resolveDemoDashboardUrl('demo-dashboard', customTimeOptions)).toBe(
+      '/d/demo-dashboard?from=now-7d&to=now'
+    );
+
+    expect(resolveDemoDashboardUrl('demo-dashboard?var-x=1', baseOptions)).toBe(
+      '/d/demo-dashboard?var-x=1'
+    );
+  });
+
+  it('interpolates template variables via replaceVariables', () => {
+    const replaceVars = (s: string) => s.replace('${demoUid}', 'demo-123');
+    expect(resolveDemoDashboardUrl('/d/${demoUid}', baseOptions, replaceVars)).toBe('/d/demo-123');
   });
 });

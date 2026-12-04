@@ -1,5 +1,6 @@
 export type ViewMode = 'auto' | 'authority' | 'operator';
 export type NumberFormat = 'de-grouped' | 'de-plain' | 'en-grouped' | 'en-plain';
+export type DemoDashboardVisibility = 'authority' | 'operator' | 'all';
 
 export interface FieldMappings {
   wellNameField?: string;
@@ -49,12 +50,22 @@ export interface QuickLinksOptions {
   weatherExternalUrl: string;
 }
 
+export interface DemoDashboardOptions {
+  showDemoDashboard: boolean;
+  visibility: DemoDashboardVisibility;
+  title: string;
+  linkLabel: string;
+  url: string;
+  openInNewTab: boolean;
+}
+
 export interface CustomDashboardListOptions {
   viewMode: ViewMode;
   fieldMappings: FieldMappings;
   header: HeaderOptions;
   wellLinks: WellLinkOptions;
   quickLinks: QuickLinksOptions;
+  demoDashboard?: DemoDashboardOptions;
 
   // Formatting & freshness
   numberFormat: NumberFormat;
